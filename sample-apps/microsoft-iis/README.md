@@ -1,6 +1,6 @@
 # Microsoft IIS sample app
 
-This sample app installs Microsoft IIS on Windows Server, creates sites whose load produces the metrics and logs the Microsoft IIS integration reads, and collects them with Alloy using the integration's snippets. It uses PowerShell scripts and Make commands, and runs in GitHub Actions on Windows Server 2022 and 2025.
+This sample app installs Microsoft IIS on Windows Server, creates sites whose load produces the metrics and logs the Microsoft IIS integration reads, and collects them with Alloy using the integration's snippets. It uses PowerShell scripts, and CI runs it in GitHub Actions on Windows Server 2022 and 2025.
 
 ## Prerequisites
 
@@ -9,47 +9,60 @@ The sample app installs IIS on the machine it runs on and changes that machine's
 Before you begin, ensure you have the following:
 
 - A Windows Server 2022 or 2025 VM, with administrator rights
-- Git and GNU Make
-- Internet access, for downloading Alloy and for Alloy to write to your endpoints
 - A Prometheus-compatible endpoint and a Loki endpoint
 
 ### Suggested setup
 
-- **VM**: Microsoft's free 180-day evaluation editions of [Windows Server 2025](https://www.microsoft.com/evalcenter/download-windows-server-2025) and [Windows Server 2022](https://www.microsoft.com/evalcenter/download-windows-server-2022) run the sample app. CI runs it with 4 vCPUs and 16 GB of memory.
-- **Git and GNU Make**: Windows Server doesn't include them. [Chocolatey](https://chocolatey.org/install) installs both with `choco install git make -y`. Open a new administrator shell afterward, so the shell finds Git.
-- **Endpoints**: A free [Grafana Cloud](https://grafana.com/products/cloud/) stack provides both. Install the Microsoft IIS integration in the stack to see the sample app's data on the integration's dashboards.
+Microsoft's free 180-day evaluation editions of [Windows Server 2025](https://www.microsoft.com/evalcenter/download-windows-server-2025) and [Windows Server 2022](https://www.microsoft.com/evalcenter/download-windows-server-2022) run the sample app. CI runs it with 4 vCPUs and 16 GB of memory.
 
 ## Quick Start for new users
 
-To get started with the sample app, follow these steps from an administrator shell:
+To get started with the sample app, follow these steps in an administrator PowerShell window:
 
-1. **Clone the repository**:
-   ```sh
-   git clone https://github.com/grafana/integration-sample-apps.git
-   cd integration-sample-apps/sample-apps/microsoft-iis
+1. **Download the repository** into a new folder:
+   ```powershell
+   New-Item -ItemType Directory -Path C:\iis-sample-app
+   cd C:\iis-sample-app
+   Invoke-WebRequest -Uri https://github.com/grafana/integration-sample-apps/archive/refs/heads/main.zip -OutFile integration-sample-apps.zip
+   Expand-Archive -Path integration-sample-apps.zip -DestinationPath .
+   cd integration-sample-apps-main\sample-apps\microsoft-iis
    ```
+   If you download the ZIP in a browser instead, run `Unblock-File` on it before you extract it. Otherwise Windows blocks the scripts.
 
 2. **Set up default config**:
-   Execute `make defaultconfig PROMETHEUS_INSTANCE=<your-prometheus-host:port> LOKI_INSTANCE=<your-loki-host:port>` to create `config/alloy-config.alloy`. For a Grafana Cloud stack, run `make defaultconfig` without the variables, then replace both `url` values with your stack's push URLs and add credentials, as [Default configuration variables](#default-configuration-variables) describes.
+   Create `config\alloy-config.alloy` with your endpoints' push URLs. For a Grafana Cloud stack, use the stack's push URLs and add `-PrometheusUser`, `-PrometheusPass`, `-LokiUser` and `-LokiPass`, as [Default configuration variables](#default-configuration-variables) describes.
+   ```powershell
+   .\scripts\create_default_config.ps1 -PrometheusUrl http://<your-prometheus-host:port>/api/v1/push -LokiUrl http://<your-loki-host:port>/loki/api/v1/push
+   ```
 
 3. **Run the sample app**:
-   Use `make run` to install IIS, create the sites, install and start Alloy, and generate load for 10 minutes.
+   Install IIS, create the sites, install and start Alloy, then generate load for 10 minutes. The script keeps the window busy for about 15 minutes.
+   ```powershell
+   .\scripts\run.ps1
+   ```
 
 4. **Stop and clean up**:
-   Use `make stop` to stop Alloy and `make clean` to remove the generated Alloy configuration.
+   Stop Alloy and remove the generated Alloy configuration.
+   ```powershell
+   .\scripts\stop_alloy.ps1
+   Remove-Item config\alloy-config.alloy
+   ```
 
 ## Make commands
 
-- `make run`: Runs `defaultconfig`, then `scripts/run.ps1`. The script runs the other commands from `install-iis` to `generate-load` in order and stops at the first one that fails.
+If GNU Make is installed, the Makefile gives each step a short name. Use it to rerun one step, such as `make generate-load` for another 10 minutes of load. Run the commands from the sample app's directory.
+
+- `make run`: Runs `defaultconfig`, then `scripts\run.ps1`.
+- `make run-ci`: Recreates the configuration file, then runs `scripts\run.ps1` with the load in the background.
 - `make install-iis`: Installs IIS with ASP.NET 4.8, WebSocket, WebDAV and Windows authentication support.
 - `make setup-sites`: Creates the sites and their application pools.
-- `make defaultconfig`: Creates `config/alloy-config.alloy` from the integration's snippets, if it does not already exist. `make run` creates it when missing.
+- `make defaultconfig`: Creates `config\alloy-config.alloy` from the integration's snippets, if it does not already exist.
 - `make install-alloy`: Installs the latest Alloy as a Windows service.
-- `make configure-alloy`: Copies `config/alloy-config.alloy` to the Alloy service.
+- `make configure-alloy`: Copies `config\alloy-config.alloy` to the Alloy service.
 - `make start-alloy`: Starts the Alloy service.
 - `make generate-load`: Generates load for 10 minutes.
 - `make stop`: Stops the Alloy service.
-- `make clean`: Removes `config/alloy-config.alloy`.
+- `make clean`: Removes `config\alloy-config.alloy`.
 
 ## Make variables
 
@@ -60,11 +73,12 @@ Set these on the command line, e.g. `make defaultconfig PROMETHEUS_INSTANCE=mimi
 
 ## Default configuration variables
 
-`config/alloy-config.alloy` holds the endpoints Alloy writes to:
+`scripts\create_default_config.ps1` takes these parameters:
 
-- `prometheus.remote_write "metrics_service"`: The `url` of the Prometheus-compatible push endpoint.
-- `loki.write "grafana_cloud_loki"`: The `url` of the Loki push endpoint.
-- Credentials: None by default. Add a `basic_auth` block with `username` and `password` inside an `endpoint` block to send them. For Grafana Cloud, the username is the stack's Prometheus or Loki user ID, and the password is a Grafana Cloud access policy token with write access to metrics and logs.
+- `PrometheusUrl`, `LokiUrl`: The push URLs Alloy writes metrics and logs to.
+- `PrometheusUser`, `PrometheusPass`, `LokiUser`, `LokiPass`: Basic auth credentials. Empty by default, which sends no credentials. For Grafana Cloud, each user is the stack's Prometheus or Loki user ID, and each password is a Grafana Cloud access policy token with write access to metrics and logs.
+
+The script writes the URLs to the `prometheus.remote_write "metrics_service"` and `loki.write "grafana_cloud_loki"` components in `config\alloy-config.alloy`. Edit the file to change them later.
 
 ## Validating services
 

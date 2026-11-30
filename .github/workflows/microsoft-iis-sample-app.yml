@@ -100,6 +100,21 @@ jobs:
           sudo apt-get install -y jq
           echo "jq installed successfully"
 
+      - name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      # sampletool runs inside WSL, so build it for Linux. Build it before the databases
+      # start, WSL2 would stop them during a Windows-side step
+      - name: Build control plane
+        shell: powershell
+        env:
+          GOOS: linux
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -o ops/bin/sampletool ./ops/cmd/sampletool
+
       - name: Test the Makefile
         shell: powershell
         run: |
@@ -140,9 +155,6 @@ jobs:
           
           # Start services with docker compose
           docker compose up -d
-          
-          # Set default config
-          source ../../.defaultconfig
           
           echo "Database setup complete - Loki: localhost:3100, Mimir: localhost:9009"
           
@@ -194,15 +206,13 @@ jobs:
       - name: Wait for sample app to generate metrics
         run: |
           source ~/.vars
-          source ./ops/.defaultconfig
-          source ./sample-apps/microsoft-iis/tests/configs/microsoft-iis.config
-          echo "Waiting for sample app to generate metrics..."
-          sleep $SAMPLE_APP_SETUP_TIME
+          chmod +x ./ops/bin/sampletool
+          ./ops/bin/sampletool apps wait
 
       - name: Validate metrics
         run: |
           source ~/.vars
-          ./ops/scripts/test_sample_app_metrics.sh microsoft-iis localhost:9009
+          ./ops/bin/sampletool apps test --apps microsoft-iis --prometheus localhost:9009
 
       # A worker series with gaps has fewer samples in the window than a non-worker series
       - name: Compare worker and non-worker sample counts
@@ -248,6 +258,13 @@ jobs:
           Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, Id, CPU, WorkingSet64 | Format-Table -AutoSize
           Get-WinEvent -LogName System -MaxEvents 300 | Where-Object ProviderName -eq "Microsoft-Windows-WAS" | Select-Object -First 30 | Format-List TimeCreated, Id, Message
 
+      - name: Report the Alloy version
+        if: always()
+        shell: powershell
+        run: |
+          & "C:\Program Files\GrafanaLabs\Alloy\alloy-windows-amd64.exe" --version
+          Get-ChildItem "C:\Program Files\GrafanaLabs\Alloy" | Format-Table Name
+
       - name: Cleanup Docker containers
         if: always()
         run: |
@@ -267,3 +284,16 @@ jobs:
         run: |
           cd sample-apps/microsoft-iis
           .\scripts\stop_alloy.ps1
+
+      - name: Test make run-ci
+        shell: powershell
+        run: |
+          cd sample-apps/microsoft-iis
+          Set-Content -Path config/alloy-config.alloy -Value "// stale"
+          make run-ci PROMETHEUS_INSTANCE=third.example:9009 LOKI_INSTANCE=third.example:3100
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $content = Get-Content -Raw config/alloy-config.alloy
+          if ($content -match "stale" -or $content -notmatch "third.example:9009") { Write-Error "make run-ci kept the old file"; exit 1 }
+          if ((Get-Service Alloy).Status -ne "Running") { Write-Error "Alloy is not running"; exit 1 }
+          if (-not (Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -match "generate_load")) { Write-Error "the load is not running"; exit 1 }
+          Write-Host "make run-ci recreated the file, started Alloy and left the load running."

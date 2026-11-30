@@ -5,10 +5,13 @@ CONFIG_FILE := config/alloy-config.alloy
 # Sysnative exists only for 32-bit processes and points them at 64-bit PowerShell.
 POWERSHELL := $(if $(wildcard $(SystemRoot)/Sysnative/WindowsPowerShell/v1.0/powershell.exe),$(SystemRoot)/Sysnative/WindowsPowerShell/v1.0/powershell.exe,powershell)
 
-.PHONY: run stop clean defaultconfig install-iis setup-sites install-alloy configure-alloy start-alloy generate-load
+.PHONY: run run-ci stop clean defaultconfig install-iis setup-sites install-alloy configure-alloy start-alloy generate-load
 
 run: defaultconfig
 	@"$(POWERSHELL)" -ExecutionPolicy Bypass -File "scripts/run.ps1"
+
+run-ci: clean defaultconfig
+	@"$(POWERSHELL)" -ExecutionPolicy Bypass -File "scripts/run.ps1" -LoadInBackground
 
 stop:
 	@"$(POWERSHELL)" -ExecutionPolicy Bypass -File "scripts/stop_alloy.ps1"
