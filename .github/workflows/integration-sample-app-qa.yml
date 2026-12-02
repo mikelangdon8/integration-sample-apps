@@ -8,6 +8,9 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - test/vsphere-runner
 
 jobs:
   check-for-changed-sample-apps:
@@ -42,6 +45,7 @@ jobs:
             while IFS= read -r dir; do
               if [[ -d "sample-apps/${dir}" ]]; then echo "${dir}"; fi
             done | jq -Rnc '[inputs]')
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then FILTERED_DIRS='["vsphere"]'; fi
           echo "filtered-dirs=${FILTERED_DIRS}" >> "${GITHUB_OUTPUT}"
 
       - name: List all changed sample app dir_names (filtered)
@@ -53,7 +57,7 @@ jobs:
   sample-app-testing:
     name: Test sample-app
     # Sample app testing requires a runner with support for nested virtualization
-    runs-on: ubuntu-latest-8-cores
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [check-for-changed-sample-apps]
     # An empty matrix fails the workflow, so skip the job when no sample app changed
