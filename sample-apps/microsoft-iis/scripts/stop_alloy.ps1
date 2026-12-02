@@ -1,4 +1,4 @@
-# Stop Alloy service and cleanup
+# Stop the Alloy service
 $ErrorActionPreference = "Stop"
 
 $serviceName = "Alloy"
@@ -23,14 +23,5 @@ if ($service.Status -eq "Stopped") {
         Write-Warning "Failed to stop Alloy service: $_"
     }
 }
-
-# Optional: Remove service (uncomment if you want to completely remove the service)
-# Write-Host "Removing Alloy service..."
-# try {
-#     Remove-Service -Name $serviceName -Force
-#     Write-Host "Alloy service removed."
-# } catch {
-#     Write-Warning "Failed to remove Alloy service: $_"
-# }
 
 Write-Host "Alloy service stop completed." 

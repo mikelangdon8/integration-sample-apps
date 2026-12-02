@@ -72,7 +72,7 @@ try {
     exit 1
 }
 
-# Verify installation
+# Report whether the Alloy service exists
 $serviceName = "Alloy"
 $service = Get-Service -Name $serviceName -ErrorAction SilentlyContinue
 

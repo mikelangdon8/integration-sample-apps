@@ -65,7 +65,7 @@ jobs:
           
           echo "Installing Docker in WSL..."
           
-          # Install Docker if not cached
+          # Install Docker if WSL lacks it
           if ! command -v docker &> /dev/null; then
             echo "Installing Docker dependencies..."
             sudo apt-get update
@@ -94,11 +94,6 @@ jobs:
           
           echo "Docker is ready"
           docker --version
-          
-          # Install jq for JSON parsing in validation step
-          echo "Installing jq for JSON parsing..."
-          sudo apt-get install -y jq
-          echo "jq installed successfully"
 
       - name: Setup Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -141,7 +136,6 @@ jobs:
           # Databases come up later, so early pushes buffer in the WAL.
           # The load runs in its own process, so it continues through the metrics validation.
           .\scripts\run.ps1 -LoadInBackground -LoadDurationSeconds 1200
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Start after the Windows setup, WSL2 stops its VM and these containers when idle
       - name: Start Mimir and Loki containers
@@ -219,6 +213,7 @@ jobs:
         if: always()
         run: |
           source ~/.vars
+          sudo apt-get install -y jq > /dev/null
           for q in 'count_over_time(windows_iis_worker_requests_total{job="integrations/iis",app="pool-main"}[5m])' \
                    'count_over_time(windows_iis_requests_total{job="integrations/iis",site="web-main"}[5m])'; do
             v=$(curl -s http://localhost:9009/prometheus/api/v1/query --data-urlencode "query=$q" | jq -r '[.data.result[].value[1]] | join(",") | if . == "" then "absent" else . end')

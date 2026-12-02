@@ -1,19 +1,20 @@
-# Generate the load that the Microsoft IIS integration's panels and alerts read
+# Generate the load that gives the Microsoft IIS integration's panels and alerts data
 param(
-    [int]$DurationSeconds = 600,
-    [int]$FailureIntervalSeconds = 40,
-    [int]$SuspensionCycles = 3
+    [int]$DurationSeconds = 600
 )
 
 $ErrorActionPreference = "Continue"
 Import-Module WebAdministration
 
+$failureIntervalSeconds = 40
+$suspensionCycles = 3
+
 $helpers = {
     function Invoke-Http {
-        param([string]$Method, [string]$Url, [string]$Body = "", [switch]$UseDefaultCredentials, [int]$TimeoutMs = 10000)
+        param([string]$Method, [string]$Url, [string]$Body = "", [switch]$UseDefaultCredentials)
         $request = [System.Net.HttpWebRequest]::Create($Url)
         $request.Method = $Method
-        $request.Timeout = $TimeoutMs
+        $request.Timeout = 10000
         $request.UseDefaultCredentials = [bool]$UseDefaultCredentials
         try {
             if ($Body) {
@@ -23,22 +24,14 @@ $helpers = {
                 $stream = $request.GetRequestStream()
                 $stream.Write($bytes, 0, $bytes.Length)
                 $stream.Close()
-            } elseif ($Method -eq "PUT") {
-                $request.ContentLength = 0
             }
-            $response = $request.GetResponse()
-            $code = [int]$response.StatusCode
-            $response.Close()
+            $request.GetResponse().Close()
         } catch [System.Net.WebException] {
-            $code = 0
             if ($_.Exception.Response) {
-                $code = [int]$_.Exception.Response.StatusCode
                 $_.Exception.Response.Close()
             }
         } catch {
-            $code = 0
         }
-        return $code
     }
 }
 
@@ -53,10 +46,10 @@ $jobs += Start-Job -InitializationScript $helpers -ArgumentList $endTime -Script
         $i++
         foreach ($port in 8081, 8082, 8083, 8084, 8085) {
             foreach ($path in "/", "/static/site.css", "/static/logo.svg", "/cached.aspx", "/missing-$i.html", "/broken/") {
-                Invoke-Http -Method GET -Url "http://localhost:$port$path" | Out-Null
+                Invoke-Http -Method GET -Url "http://localhost:$port$path"
             }
-            Invoke-Http -Method HEAD -Url "http://localhost:$port/" | Out-Null
-            Invoke-Http -Method POST -Url "http://localhost:$port/cached.aspx" -Body "<form />" | Out-Null
+            Invoke-Http -Method HEAD -Url "http://localhost:$port/"
+            Invoke-Http -Method POST -Url "http://localhost:$port/cached.aspx" -Body "<form />"
         }
         Start-Sleep -Milliseconds 500
     }
@@ -67,7 +60,7 @@ $jobs += Start-Job -ArgumentList $endTime -ScriptBlock {
     param($EndTime)
     $none = [System.Threading.CancellationToken]::None
     while ((Get-Date) -lt $EndTime) {
-        foreach ($url in "ws://localhost:8081/echo.ashx", "ws://localhost:8081/index.html") {
+        foreach ($url in "ws://localhost:8081/echo.ashx", "ws://localhost:8081/cached.aspx") {
             $socket = New-Object System.Net.WebSockets.ClientWebSocket
             try {
                 $socket.ConnectAsync([Uri]$url, $none).Wait(10000) | Out-Null
@@ -94,13 +87,13 @@ $jobs += Start-Job -InitializationScript $helpers -ArgumentList $endTime -Script
     param($EndTime)
     $dav = "http://localhost:8081/dav"
     $lockBody = '<?xml version="1.0" encoding="utf-8"?><D:lockinfo xmlns:D="DAV:"><D:lockscope><D:exclusive/></D:lockscope><D:locktype><D:write/></D:locktype><D:owner>sample-app</D:owner></D:lockinfo>'
-    Invoke-Http -Method PUT -Url "$dav/locked.txt" -Body "locked" -UseDefaultCredentials | Out-Null
-    Invoke-Http -Method LOCK -Url "$dav/locked.txt" -Body $lockBody -UseDefaultCredentials | Out-Null
+    Invoke-Http -Method PUT -Url "$dav/locked.txt" -Body "locked" -UseDefaultCredentials
+    Invoke-Http -Method LOCK -Url "$dav/locked.txt" -Body $lockBody -UseDefaultCredentials
     $i = 0
     while ((Get-Date) -lt $EndTime) {
         $i++
-        Invoke-Http -Method PUT -Url "$dav/upload-$($i % 20).txt" -Body "upload $i" -UseDefaultCredentials | Out-Null
-        Invoke-Http -Method PUT -Url "$dav/locked.txt" -Body "write $i" -UseDefaultCredentials | Out-Null
+        Invoke-Http -Method PUT -Url "$dav/upload-$($i % 20).txt" -Body "upload $i" -UseDefaultCredentials
+        Invoke-Http -Method PUT -Url "$dav/locked.txt" -Body "write $i" -UseDefaultCredentials
         Start-Sleep -Seconds 1
     }
 }
@@ -114,21 +107,22 @@ function Get-PoolWorker([string]$pool) {
         ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
 }
 
-Write-Host "Causing worker process failures every $FailureIntervalSeconds seconds..."
+Write-Host "Causing worker process failures every $failureIntervalSeconds seconds..."
 $cycle = 0
 while ((Get-Date) -lt $endTime) {
     $cycle++
-    Invoke-Http -Method GET -Url "http://localhost:8082/" | Out-Null
+    Invoke-Http -Method GET -Url "http://localhost:8082/"
     Get-PoolWorker "pool-crash" | Stop-Process -Force -ErrorAction SilentlyContinue
 
     # A suspended worker can stall IIS's W3SVC counter refresh, and the exporter then returns
-    # no worker metrics for that read. Suspending only in the first cycles keeps the later
-    # reads, which the metrics checks see, complete.
-    if ($cycle -le $SuspensionCycles) {
-        Invoke-Http -Method GET -Url "http://localhost:8083/" | Out-Null
+    # no worker metrics for that read. The metrics test checks each metric's latest read.
+    # Suspending only in the first cycles keeps a stalled read from being the latest when the
+    # test runs.
+    if ($cycle -le $suspensionCycles) {
+        Invoke-Http -Method GET -Url "http://localhost:8083/"
         Get-PoolWorker "pool-hang" | ForEach-Object { [SampleApp.Native]::NtSuspendProcess($_.Handle) | Out-Null }
 
-        Invoke-Http -Method GET -Url "http://localhost:8084/" | Out-Null
+        Invoke-Http -Method GET -Url "http://localhost:8084/"
         Get-PoolWorker "pool-stuck" | ForEach-Object { [SampleApp.Native]::NtSuspendProcess($_.Handle) | Out-Null }
         Restart-WebAppPool -Name "pool-stuck" -ErrorAction SilentlyContinue
     }
@@ -136,9 +130,9 @@ while ((Get-Date) -lt $endTime) {
     if ((Get-WebAppPoolState -Name "pool-badid").Value -ne "Started") {
         Start-WebAppPool -Name "pool-badid" -ErrorAction SilentlyContinue
     }
-    Invoke-Http -Method GET -Url "http://localhost:8085/" | Out-Null
+    Invoke-Http -Method GET -Url "http://localhost:8085/"
 
-    Start-Sleep -Seconds $FailureIntervalSeconds
+    Start-Sleep -Seconds $failureIntervalSeconds
 }
 
 $jobs | Stop-Job -PassThru | Remove-Job

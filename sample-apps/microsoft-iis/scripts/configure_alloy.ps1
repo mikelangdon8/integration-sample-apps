@@ -7,7 +7,7 @@ $serviceConfigPath = Join-Path $installPath "config.alloy"
 
 Write-Host "Configuring Alloy service..."
 
-# Ensure the install directory exists
+# Check that Alloy is installed
 if (-not (Test-Path $installPath)) {
     Write-Error "Alloy installation directory not found at: $installPath"
     exit 1
@@ -30,7 +30,7 @@ if (-not (Test-Path $serviceConfigPath)) {
 
 Write-Host "Alloy service configured successfully."
 
-# Check if service exists and update its configuration
+# Check if the service exists
 $serviceName = "Alloy"
 $service = Get-Service -Name $serviceName -ErrorAction SilentlyContinue
 

@@ -6,8 +6,7 @@ $features = @(
     "Web-Asp-Net45",
     "Web-WebSockets",
     "Web-DAV-Publishing",
-    "Web-Windows-Auth",
-    "Web-Mgmt-Console"
+    "Web-Windows-Auth"
 )
 
 Write-Host "Installing IIS features: $($features -join ', ')..."
@@ -22,16 +21,5 @@ if ($result.RestartNeeded -eq "Yes") {
 
 $version = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\InetStp").VersionString
 Write-Host "Installed IIS $version."
-
-# The integration's pre-install instructions start performance counters from Server Manager.
-# This is the data collector set that the Server Manager command starts.
-$collectorSet = "Server Manager Performance Monitor"
-logman query "$collectorSet" > $null 2>&1
-if ($LASTEXITCODE -eq 0) {
-    logman start "$collectorSet" > $null 2>&1
-    Write-Host "Started the '$collectorSet' data collector set."
-} else {
-    Write-Warning "The '$collectorSet' data collector set does not exist on this host."
-}
 
 exit 0

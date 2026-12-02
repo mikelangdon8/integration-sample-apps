@@ -32,7 +32,7 @@ jobs:
           dir_names_max_depth: 1
           matrix: true
 
-      - name: Filter out windows and deleted sample apps
+      - name: Filter out windows, microsoft-iis and deleted sample apps
         id: filtered-changes
         env:
           MODIFIED_DIRS: ${{ steps.changed-files.outputs.all_modified_files }}

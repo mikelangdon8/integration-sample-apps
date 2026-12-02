@@ -31,28 +31,29 @@ foreach ($site in $sites) {
     }
 }
 
-# The failure pools would otherwise be stopped by rapid-fail protection after five failures.
-foreach ($pool in "pool-crash", "pool-hang", "pool-stuck", "pool-badid") {
-    Set-ItemProperty "IIS:\AppPools\$pool" -Name failure.rapidFailProtection -Value $false
-}
+# The load kills pool-crash's worker every 40 seconds, which gives the "Total worker process
+# failures" panel data. Rapid-fail protection is off so that IIS keeps starting new workers.
+Set-ItemProperty "IIS:\AppPools\pool-crash" -Name failure.rapidFailProtection -Value $false
 
-# A suspended pool-hang worker stops answering pings, and WAS counts a ping failure.
+# The load suspends pool-hang's worker, which gives the "Worker process ping failures" panel
+# data. Short ping times make WAS count the failure within seconds.
 Set-ItemProperty "IIS:\AppPools\pool-hang" -Name processModel.pingInterval -Value "00:00:05"
 Set-ItemProperty "IIS:\AppPools\pool-hang" -Name processModel.pingResponseTime -Value "00:00:05"
 
-# A suspended pool-stuck worker can't shut down when the pool recycles, and WAS counts a
-# shutdown failure. Pinging is off, so a ping failure doesn't end the worker first.
+# The load suspends pool-stuck's worker and recycles the pool, which gives the "Worker process
+# shutdown failures" panel data. With pinging off, WAS counts a shutdown failure, not a ping failure.
 Set-ItemProperty "IIS:\AppPools\pool-stuck" -Name processModel.pingingEnabled -Value $false
 Set-ItemProperty "IIS:\AppPools\pool-stuck" -Name processModel.shutdownTimeLimit -Value "00:00:05"
 
 # pool-badid runs as a user that doesn't exist, so WAS disables the pool on its first request.
+# The "Application pool state" panel then shows a stopped pool.
 Set-ItemProperty "IIS:\AppPools\pool-badid" -Name processModel -Value @{
     identityType = 3
     userName     = ".\iis-sample-app-missing-user"
     password     = "not-a-password"
 }
 
-# WebDAV on web-main's dav folder lets the load scripts upload files and lock them.
+# WebDAV on web-main's dav folder lets the load script upload files and lock them.
 $apphost = "MACHINE/WEBROOT/APPHOST"
 Set-WebConfigurationProperty -PSPath $apphost -Location "web-main" -Filter "system.webServer/webdav/authoring" -Name enabled -Value $true
 $davRule = Get-WebConfigurationProperty -PSPath $apphost -Location "web-main/dav" -Filter "system.webServer/webdav/authoringRules" -Name Collection |
