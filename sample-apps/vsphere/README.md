@@ -1,17 +1,10 @@
 # vSphere sample app
 
-This sample application creates an Ubuntu VM that runs govmomi's vCenter simulator, `vcsim`, and Alloy. Alloy collects metrics from the simulator with the vSphere integration's filtered metrics snippet.
+This sample application creates an Ubuntu VM that runs a vCenter simulator and Alloy. Alloy collects metrics from the simulator with the vSphere integration's filtered metrics snippet.
 
-vSphere is licensed software, so the sample app runs a simulator in its place. `vcsim` is built from govmomi v0.56.2. Its responses match no single vSphere release, so the sample app doesn't test a particular vSphere version.
+vSphere is licensed software, so the sample app runs a simulator in its place. The simulator in `vcsim/` is built on govmomi's `simulator` package, v0.56.2, the package behind govmomi's `vcsim`. Its responses match no single vSphere release, so the sample app doesn't test a particular vSphere version.
 
-Alloy runs the vSphere integration's filtered metrics snippet from version 1.1.0 of the integration. Update `jinja/templates/cloud-init-template.yaml` when the snippet changes.
-
-`tests/metrics/integration` lists every metric the integration reads. The simulator doesn't produce these, so they stay empty:
-
-- `vcenter_host_disk_latency_avg_milliseconds` and `vcenter_vm_disk_latency_avg_milliseconds`
-- `vcenter_host_network_packet_error_rate` and `vcenter_vm_network_packet_drop_rate`
-- `vcenter_vm_memory_utilization_percent`
-- `vcenter_resource_pool_cpu_usage_MHz` and `vcenter_resource_pool_memory_usage_mebibytes`
+Alloy runs the vSphere integration's filtered metrics snippet from version 1.1.0 of the integration. Update `jinja/templates/cloud-init-template.yaml` when the snippet changes. `tests/metrics/integration` lists every metric the integration reads.
 
 ## Prerequisites
 
@@ -59,7 +52,16 @@ To get started with the sample app, follow these steps:
 
 ## Simulated inventory
 
-The simulator has one datacenter with two clusters of three hosts each, one standalone host, one resource pool on each cluster and on the standalone host, two VMs in each resource pool, and two local datastores. It listens on port 8989 with the user `sim` and the password `sim`.
+The simulator has one datacenter with two clusters of three hosts each, one standalone host, one resource pool on each cluster and on the standalone host, two VMs in each resource pool, and two local datastores. Each VM has 2 vCPUs and 1024 MB of memory. It listens on port 8989 with the user `sim` and the password `sim`.
+
+## Simulated data
+
+The simulator changes these from govmomi's `vcsim`:
+
+- Performance counters return generated samples that drift over 10 to 20 minutes. Each host, VM and device follows its own curve.
+- A request for all instances returns a series for each device beside the entity-wide series, as vCenter does: each physical NIC and disk on a host, each virtual NIC, virtual disk and vCPU on a VM. Average disk latency and virtual disk counters have per-device series only.
+- Host, VM and resource pool quick stats change every 20 seconds. A resource pool's quick stats are the sum of its VMs'. Every third VM has ballooned and swapped memory.
+- A cluster's CPU and memory capacity is the sum of its hosts'.
 
 The simulator has no vSAN performance manager. Alloy logs a vSAN scrape error on every scrape, and collects the other metrics.
 
