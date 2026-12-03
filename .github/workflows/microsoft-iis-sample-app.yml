@@ -208,6 +208,28 @@ jobs:
           source ~/.vars
           ./ops/bin/sampletool apps test --apps microsoft-iis --prometheus localhost:9009
 
+      - name: Check the v0.32 names against windows_exporter v0.32.2
+        if: always()
+        shell: powershell
+        run: |
+          $exe = "$env:RUNNER_TEMP\windows_exporter.exe"
+          Invoke-WebRequest -UseBasicParsing -OutFile $exe -Uri "https://github.com/prometheus-community/windows_exporter/releases/download/v0.32.2/windows_exporter-0.32.2-amd64.exe"
+          $proc = Start-Process -FilePath $exe -ArgumentList "--collectors.enabled=iis", "--web.listen-address=:9182" -PassThru
+          Start-Sleep -Seconds 20
+          $body = (Invoke-WebRequest -UseBasicParsing -Uri http://localhost:9182/metrics).Content
+          Stop-Process -Id $proc.Id -Force
+          $lines = $body -split "`n" | Where-Object { $_ -notlike "#*" }
+          $missing = 0
+          foreach ($m in Get-Content sample-apps/microsoft-iis/tests/metrics/microsoft-iis) {
+            if ($m -eq "up") { continue }
+            $series = @($lines | Where-Object { $_ -match "^$m(\{| )" })
+            $nonzero = @($series | Where-Object { [double](($_ -split " ")[-1]) -ne 0 }).Count
+            if ($series.Count -eq 0) { $missing++ }
+            "{0} series, {1} nonzero: {2}" -f $series.Count, $nonzero, $m
+          }
+          "Expected metrics windows_exporter v0.32.2 doesn't report: $missing"
+          $lines | Where-Object { $_ -match '^windows_iis_current_application_pool_state\{.*app="pool-(stopped|badid|main)".*\} 1' }
+
       # A worker series with gaps has fewer samples in the window than a non-worker series
       - name: Compare worker and non-worker sample counts
         if: always()
