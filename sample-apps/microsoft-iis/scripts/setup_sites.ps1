@@ -54,8 +54,8 @@ Set-ItemProperty "IIS:\AppPools\pool-badid" -Name processModel -Value @{
     password     = "not-a-password"
 }
 
-# pool-stopped is stopped on purpose, as an administrator would stop it, so the "Application pool
-# state" panel also shows a pool that WAS didn't disable. autoStart keeps it stopped after a restart.
+# pool-stopped is stopped as an administrator would stop it, alongside pool-badid, which WAS
+# disables. autoStart keeps it stopped after a restart.
 Set-ItemProperty "IIS:\AppPools\pool-stopped" -Name autoStart -Value $false
 
 # WebDAV on web-main's dav folder lets the load script upload files and lock them.
