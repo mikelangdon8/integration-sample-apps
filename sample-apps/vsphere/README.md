@@ -1,10 +1,10 @@
 # vSphere sample app
 
-This sample application creates an Ubuntu VM that runs a vCenter simulator and Alloy. Alloy collects metrics from the simulator with the vSphere integration's filtered metrics snippet.
+This sample application creates an Ubuntu VM that runs a vCenter simulator and Alloy. Alloy collects metrics from the simulator with the vSphere integration's filtered metrics snippet, and receives the simulator's forwarded logs with the integration's logs snippet.
 
 vSphere is licensed software, so the sample app runs a simulator in its place. The simulator in `vcsim/` is built on govmomi's `simulator` package, v0.56.2, the package behind govmomi's `vcsim`. Its responses match no single vSphere release, so the sample app doesn't test a particular vSphere version.
 
-Alloy runs the vSphere integration's filtered metrics snippet from version 1.1.0 of the integration. Update `jinja/templates/cloud-init-template.yaml` when the snippet changes. `tests/metrics/integration` lists every metric the integration reads.
+Alloy runs the vSphere integration's filtered metrics snippet and logs snippet from version 1.1.0 of the integration. Update `jinja/templates/cloud-init-template.yaml` when either snippet changes. `tests/metrics/integration` lists every metric the integration reads.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ To get started with the sample app, follow these steps:
    ```
 
 2. **Set up default config**:
-   Execute `make defaultconfig` to create a template file with default configuration variables. Modify `jinja/variables/cloud-init.yaml` to connect Alloy to an external Prometheus compatible TSDB.
+   Execute `make defaultconfig` to create a template file with default configuration variables. Modify `jinja/variables/cloud-init.yaml` to connect Alloy to an external Prometheus compatible TSDB and a Loki instance.
 
 3. **Render cloud-init configuration**:
    Run `make render-config` to generate the `cloud-init.yaml` file based on your configuration.
@@ -49,6 +49,9 @@ To get started with the sample app, follow these steps:
 - `prom_pass`: Your Prometheus password.
 - `prom_user`: Your Prometheus username.
 - `prom_url`: URL for Prometheus push endpoint (e.g., `http://your-prometheus-instance:9090/api/v1/push`).
+- `loki_pass`: Your Loki password.
+- `loki_user`: Your Loki username.
+- `loki_url`: URL for Loki push endpoint (e.g., `http://your-loki-instance:3100/loki/api/v1/push`).
 
 ## Simulated inventory
 
@@ -64,6 +67,10 @@ The simulator changes these from govmomi's `vcsim`:
 - A cluster's CPU and memory capacity is the sum of its hosts'.
 
 The simulator has no vSAN performance manager. Alloy logs a vSAN scrape error on every scrape, and collects the other metrics.
+
+## Simulated logs
+
+The simulator forwards logs to Alloy's syslog listener on port 1514 over TCP, as vCenter does when remote syslog forwarding is configured. It sends a line every 1 to 4 seconds as RFC 5424 messages from the host `vcenter.sample.local`, tagged `vpxd-main`, `vpxd-svcs-main`, `applmgmt` or `analytics`, at a mix of levels. Each message body follows the format of that service's log file on the appliance. `applmgmt` lines use both the vCenter 7 and 8 format and the vCenter 9.1 format.
 
 ## Validating services
 
