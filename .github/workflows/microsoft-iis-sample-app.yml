@@ -123,6 +123,7 @@ jobs:
 
       # Start after the Windows setup, WSL2 stops its VM and these containers when idle
       - name: Start Mimir and Loki containers
+        timeout-minutes: 10
         run: |
           source ~/.vars
 
@@ -132,7 +133,9 @@ jobs:
           cd ops/qa/dbs
           
           # Start services with docker compose
-          docker compose up -d
+          date -u
+          docker compose up -d --progress plain
+          date -u
           
           echo "Database setup complete - Loki: localhost:3100, Mimir: localhost:9009"
           
