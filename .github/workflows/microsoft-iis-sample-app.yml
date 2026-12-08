@@ -134,7 +134,7 @@ jobs:
           
           # Start services with docker compose
           date -u
-          docker compose up -d --progress plain
+          docker compose --progress plain up -d
           date -u
           
           echo "Database setup complete - Loki: localhost:3100, Mimir: localhost:9009"
