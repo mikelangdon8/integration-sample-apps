@@ -1,0 +1,608 @@
+{
+ "prometheus": [
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,app,status_code) (\n  rate(windows_iis_worker_request_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request queue size",
+   "expr": "sum by (job,instance,app) (\n  windows_iis_http_requests_current_queue_size{app!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Oldest queued request age",
+   "expr": "max by (job,instance,app) (\n  windows_iis_http_requests_max_queue_item_age_seconds{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Rejected requests",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}[$__rate_interval]))"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection attempts",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection success rate",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker threads",
+   "expr": "sum by (job,instance,app,state) (\n  windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Thread pool utilization",
+   "expr": "sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}), 1) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker processes",
+   "expr": "sum by (job,instance,app) (\n  windows_iis_current_worker_processes{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process startup failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_startup_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process shutdown failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_shutdown_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process ping failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_ping_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker file cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker URI cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker metadata cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker output cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_output_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Collection status",
+   "expr": "max by (job,instance) (\n  up{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,site,method) (\n  rate(windows_iis_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_locked_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_not_found_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic sent",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_sent_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic received",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_received_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files sent",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_sent_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files received",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_received_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Current connections",
+   "expr": "sum by (job,instance,site) (\n  windows_iis_current_connections{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Attempted connections",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_connection_attempts_all_instances_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "File cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "URI cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Metadata cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Output cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_output_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (warning)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n/\nsum by (job,instance,app) (rate(windows_iis_worker_responses_total{job=~\"$job\"}[5m]))\n* 100\n) > 5"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (critical)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n/\nsum by (job,instance,app) (rate(windows_iis_worker_responses_total{job=~\"$job\"}[5m]))\n* 100\n) > 10"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISSuccessRateForWebsocket (critical)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\"}[5m])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\"}[5m])) > 0) * 100) < 80"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISThreadpoolUtilization (critical)",
+   "expr": "(sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\"}), 1) * 100) > 90"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISApplicationPoolDown (critical)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 0 and on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (warning)",
+   "expr": "((sum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 5) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (critical)",
+   "expr": "((sum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 10) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISWorkerProcessFailures (warning)",
+   "expr": "(increase(windows_iis_worker_process_failures_total{job=~\"$job\"}[5m])) > 10"
+  }
+ ],
+ "prometheus_pre_0_32": [
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,app,status_code) (\n  rate(windows_iis_worker_request_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request queue size",
+   "expr": "sum by (job,instance,app) (\n  label_replace(windows_iis_http_requests_current_queue_size{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}, \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Oldest queued request age",
+   "expr": "max by (job,instance,app) (\n  label_replace((windows_iis_http_requests_max_queue_item_age{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"} >= 0), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Rejected requests",
+   "expr": "sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}[$__rate_interval]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"})"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection attempts",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection success rate",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker threads",
+   "expr": "sum by (job,instance,app,state) (\n  windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Thread pool utilization",
+   "expr": "sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}), 1) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker processes",
+   "expr": "sum by (job,instance,app) (\n  windows_iis_current_worker_processes{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process startup failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_startup_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process shutdown failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_shutdown_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process ping failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_ping_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker file cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker URI cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker metadata cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker output cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_output_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Collection status",
+   "expr": "max by (job,instance) (\n  up{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,site,method) (\n  rate(windows_iis_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_locked_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_not_found_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic sent",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_sent_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic received",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_received_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files sent",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_sent_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files received",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_received_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Current connections",
+   "expr": "sum by (job,instance,site) (\n  windows_iis_current_connections{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Attempted connections",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_connection_attempts_all_instances_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "File cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "URI cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Metadata cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Output cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_output_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (warning)",
+   "expr": "((\n  sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n  /\n  sum by (job,instance,app) (rate(windows_iis_worker_requests_total{job=~\"$job\"}[5m]))\n  * 100\n)\nunless on (job,instance,app)\nsum by (job,instance,app) (windows_iis_worker_responses_total{job=~\"$job\"})\n) > 5"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (critical)",
+   "expr": "((\n  sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n  /\n  sum by (job,instance,app) (rate(windows_iis_worker_requests_total{job=~\"$job\"}[5m]))\n  * 100\n)\nunless on (job,instance,app)\nsum by (job,instance,app) (windows_iis_worker_responses_total{job=~\"$job\"})\n) > 10"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISSuccessRateForWebsocket (critical)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\"}[5m])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\"}[5m])) > 0) * 100) < 80"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISThreadpoolUtilization (critical)",
+   "expr": "(sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\"}), 1) * 100) > 90"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISApplicationPoolDown (critical)",
+   "expr": "(sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n) > 0 and on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (warning)",
+   "expr": "((sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n) > 5) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (critical)",
+   "expr": "((sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n) > 10) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISWorkerProcessFailures (warning)",
+   "expr": "(increase(windows_iis_total_worker_process_failures{job=~\"$job\"}[5m])) > 10"
+  }
+ ],
+ "both": [
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,app,status_code) (\n  rate(windows_iis_worker_request_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Request queue size",
+   "expr": "sum by (job,instance,app) (\n  label_replace(windows_iis_http_requests_current_queue_size{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}, \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)\nor\nsum by (job,instance,app) (\n  windows_iis_http_requests_current_queue_size{app!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Oldest queued request age",
+   "expr": "max by (job,instance,app) (\n  label_replace((windows_iis_http_requests_max_queue_item_age{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"} >= 0), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)\nor\nmax by (job,instance,app) (\n  windows_iis_http_requests_max_queue_item_age_seconds{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Rejected requests",
+   "expr": "sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}[$__rate_interval]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"})\nor\nsum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application|\"}[$__rate_interval]))"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection attempts",
+   "expr": "sum by (job,instance,app) (\n  rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "WebSocket connection success rate",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker threads",
+   "expr": "sum by (job,instance,app,state) (\n  windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Thread pool utilization",
+   "expr": "sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}), 1) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Current worker processes",
+   "expr": "sum by (job,instance,app) (\n  windows_iis_current_worker_processes{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)\nor\n60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process startup failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_startup_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)\nor\n60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_startup_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process shutdown failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_shutdown_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)\nor\n60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_shutdown_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker process ping failures",
+   "expr": "60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_total_worker_process_ping_failures{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)\nor\n60 * (\n  sum by (job,instance,app) (\n  rate(windows_iis_worker_process_ping_failures_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])\n)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker file cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker URI cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker metadata cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS applications",
+   "panel": "Worker output cache hit ratio",
+   "expr": "sum by (job,instance,app) (rate(windows_iis_worker_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) / (sum by (job,instance,app) (rate(windows_iis_worker_output_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",app=~\"$application\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Collection status",
+   "expr": "max by (job,instance) (\n  up{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Requests",
+   "expr": "sum by (job,instance,site,method) (\n  rate(windows_iis_requests_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_locked_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Request errors",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_not_found_errors_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic sent",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_sent_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Traffic received",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_received_bytes_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files sent",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_sent_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Files received",
+   "expr": "sum by (job,instance,site) (\n  increase(windows_iis_files_received_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__interval:] offset -$__interval)\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Current connections",
+   "expr": "sum by (job,instance,site) (\n  windows_iis_current_connections{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Attempted connections",
+   "expr": "sum by (job,instance,site) (\n  rate(windows_iis_connection_attempts_all_instances_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\",site=~\"$site\"}[$__rate_interval])\n)"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "File cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_file_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_file_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "URI cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_uri_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_uri_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Metadata cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_worker_metadata_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_worker_metadata_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "Microsoft IIS overview",
+   "panel": "Output cache hit ratio",
+   "expr": "sum by (job,instance) (rate(windows_iis_server_output_cache_hits_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) / (sum by (job,instance) (rate(windows_iis_server_output_cache_queries_total{job=~\"$job\",job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) > 0) * 100"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (warning)",
+   "expr": "((\n  sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n  /\n  sum by (job,instance,app) (rate(windows_iis_worker_requests_total{job=~\"$job\"}[5m]))\n  * 100\n)\nunless on (job,instance,app)\nsum by (job,instance,app) (windows_iis_worker_responses_total{job=~\"$job\"})\n\nor\nsum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n/\nsum by (job,instance,app) (rate(windows_iis_worker_responses_total{job=~\"$job\"}[5m]))\n* 100\n) > 5"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIIS5xxRequestErrors (critical)",
+   "expr": "((\n  sum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n  /\n  sum by (job,instance,app) (rate(windows_iis_worker_requests_total{job=~\"$job\"}[5m]))\n  * 100\n)\nunless on (job,instance,app)\nsum by (job,instance,app) (windows_iis_worker_responses_total{job=~\"$job\"})\n\nor\nsum by (job,instance,app) (rate(windows_iis_worker_request_errors_total{status_code=~\"5..\", job=~\"$job\"}[5m]))\n/\nsum by (job,instance,app) (rate(windows_iis_worker_responses_total{job=~\"$job\"}[5m]))\n* 100\n) > 10"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISSuccessRateForWebsocket (critical)",
+   "expr": "(sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_accepted_total{job=~\"$job\"}[5m])) / (sum by (job,instance,app) (rate(windows_iis_worker_websocket_connection_attempts_total{job=~\"$job\"}[5m])) > 0) * 100) < 80"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISThreadpoolUtilization (critical)",
+   "expr": "(sum by (job,instance,app) (windows_iis_worker_threads{job=~\"$job\"}) / clamp_min(sum by (job,instance,app) (windows_iis_worker_max_threads{job=~\"$job\"}), 1) * 100) > 90"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISApplicationPoolDown (critical)",
+   "expr": "(sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n\nor\nsum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 0 and on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (warning)",
+   "expr": "((sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n\nor\nsum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 5) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISHighQueueRejectionRate (critical)",
+   "expr": "((sum by (job,instance,app) (label_replace(rate(windows_iis_http_request_total_rejected_request{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"})\n/\n(sum by (job,instance,app) (label_replace(rate(windows_iis_http_requests_arrival_rate{site!=\"\", job=~\"$job\"}[5m]), \"app\", \"$1\", \"site\", \"(.+)\") and on (job,instance,app) windows_iis_current_application_pool_state{job=~\"$job\"}) > 0)\n* 100\n\nor\nsum by (job,instance,app) (rate(windows_iis_http_requests_rejected_total{job=~\"$job\"}[5m]))\n/\n(sum by (job,instance,app) (rate(windows_iis_http_requests_arrived_total{job=~\"$job\"}[5m])) > 0)\n* 100\n) > 10) unless on (job,instance,app) ((windows_iis_current_application_pool_state{job=~\"$job\",state=\"Running\"}) == 0)"
+  },
+  {
+   "dashboard": "alert",
+   "panel": "MicrosoftIISWorkerProcessFailures (warning)",
+   "expr": "(increase(windows_iis_total_worker_process_failures{job=~\"$job\"}[5m])\nor\nincrease(windows_iis_worker_process_failures_total{job=~\"$job\"}[5m])) > 10"
+  }
+ ]
+}

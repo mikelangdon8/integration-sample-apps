@@ -17,7 +17,7 @@ on:
 
   push:
     branches:
-      - test/iis-queue
+      - test/iis-v032-queries
 
 jobs:
   test-microsoft-iis-sample-app:
@@ -121,6 +121,28 @@ jobs:
           # The load runs in its own process, so it continues through the metrics validation.
           .\scripts\run.ps1 -LoadInBackground -LoadDurationSeconds 1200
 
+      # Alloy v1.22.0 embeds windows_exporter v0.31.3. Scrape v0.32.2 beside it under its own job,
+      # so the mixin's v0.32 queries can run against the same IIS server.
+      - name: Run windows_exporter v0.32.2 beside Alloy
+        shell: powershell
+        run: |
+          $exe = "$env:RUNNER_TEMP\windows_exporter.exe"
+          Invoke-WebRequest -UseBasicParsing -OutFile $exe -Uri "https://github.com/prometheus-community/windows_exporter/releases/download/v0.32.2/windows_exporter-0.32.2-amd64.exe"
+          Start-Process -FilePath $exe -ArgumentList "--collectors.enabled=iis", "--web.listen-address=:9183" -WindowStyle Hidden
+          Start-Sleep -Seconds 10
+          (Invoke-WebRequest -UseBasicParsing -Uri http://localhost:9183/metrics).Content -split "`n" | Where-Object { $_ -match "^windows_exporter_build_info" }
+          Add-Content -Path "C:\Program Files\GrafanaLabs\Alloy\config.alloy" -Value @'
+
+          prometheus.scrape "iis_v032" {
+            targets    = [{"__address__" = "localhost:9183", "job" = "integrations/iis-v032", "instance" = constants.hostname}]
+            forward_to = [prometheus.remote_write.metrics_service.receiver]
+            job_name   = "integrations/iis-v032"
+          }
+          '@
+          Restart-Service -Name Alloy
+          Start-Sleep -Seconds 10
+          (Get-Service -Name Alloy).Status
+
       # Start after the Windows setup, WSL2 stops its VM and these containers when idle
       - name: Start Mimir and Loki containers
         timeout-minutes: 10
@@ -214,6 +236,12 @@ jobs:
             echo "== $q"
             curl -s http://localhost:9009/prometheus/api/v1/query --data-urlencode "query=$q" | jq -r '.data.result[] | "\(.metric.app // .metric.site) \(.value[1])"'
           done
+
+      - name: Run the mixin's queries against both exporters
+        if: always()
+        run: |
+          source ~/.vars
+          python3 sample-apps/microsoft-iis/tests/v032/check_queries.py sample-apps/microsoft-iis/tests/v032/queries.json
 
       - name: Cleanup Docker containers
         if: always()
